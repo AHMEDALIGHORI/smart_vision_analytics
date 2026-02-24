@@ -1,0 +1,72 @@
+# ===========================================================
+# Smart Vision Analytics Platform - Docker Compose
+# ===========================================================
+
+version: "3.9"
+
+services:
+  # ---------- Main application ----------
+  svap:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: svap-analytics
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./configs:/app/configs:ro
+      - ./models:/app/models
+      - ./data:/app/data
+      - ./logs:/app/logs
+    environment:
+      - SVAP_CONFIG=configs/pipeline_config.yaml
+      - PYTHONUNBUFFERED=1
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+          cpus: "4"
+
+  # ---------- GPU variant (uncomment when GPU available) ----------
+  # svap-gpu:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #   container_name: svap-analytics-gpu
+  #   restart: unless-stopped
+  #   ports:
+  #     - "8000:8000"
+  #   volumes:
+  #     - ./configs:/app/configs:ro
+  #     - ./models:/app/models
+  #     - ./data:/app/data
+  #     - ./logs:/app/logs
+  #   environment:
+  #     - SVAP_CONFIG=configs/pipeline_config.yaml
+  #     - PYTHONUNBUFFERED=1
+  #     - NVIDIA_VISIBLE_DEVICES=all
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - driver: nvidia
+  #             count: 1
+  #             capabilities: [gpu]
+
+  # ---------- Nginx reverse-proxy (optional) ----------
+  # nginx:
+  #   image: nginx:1.25-alpine
+  #   container_name: svap-proxy
+  #   ports:
+  #     - "80:80"
+  #   volumes:
+  #     - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+  #   depends_on:
+  #     svap:
+  #       condition: service_healthy

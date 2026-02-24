@@ -1,0 +1,153 @@
+# ============================================================
+# Smart Vision Analytics Platform - Pipeline Configuration
+# ============================================================
+
+system:
+  name: "Smart Vision Analytics Platform"
+  version: "1.0.0"
+  log_level: "INFO"
+  log_dir: "logs"
+  output_dir: "data/output"
+  gpu_enabled: false
+  gpu_device: 0
+  max_workers: 4
+
+# Video source configurations
+cameras:
+  - id: "cam_01"
+    name: "Main Entrance"
+    source: 0                    # 0 = default webcam, or RTSP URL, or file path
+    type: "usb"                  # usb | ip | rtsp | file
+    resolution: [1280, 720]
+    fps: 30
+    buffer_size: 128
+    enabled: true
+    pipeline:
+      - detection
+      - tracking
+      - anomaly_detection
+
+  # Example IP camera config (disabled by default)
+  - id: "cam_02"
+    name: "Parking Lot"
+    source: "rtsp://admin:password@192.168.1.100:554/stream1"
+    type: "rtsp"
+    resolution: [1920, 1080]
+    fps: 25
+    buffer_size: 64
+    enabled: false
+    pipeline:
+      - detection
+      - tracking
+      - segmentation
+      - anomaly_detection
+
+  # Example video file config
+  - id: "cam_03"
+    name: "Test Video"
+    source: "data/input/sample_video.mp4"
+    type: "file"
+    resolution: null             # Use original resolution
+    fps: null                    # Use original FPS
+    buffer_size: 64
+    enabled: false
+    pipeline:
+      - detection
+      - tracking
+      - pose_estimation
+      - ocr
+
+# Pipeline module settings
+pipeline:
+  detection:
+    enabled: true
+    model: "yolov8n"             # yolov8n | yolov8s | yolov8m | yolov8l | yolov8x
+    confidence_threshold: 0.45
+    nms_threshold: 0.5
+    target_classes: null          # null = all classes, or list like [0, 1, 2] (COCO IDs)
+    max_detections: 100
+    input_size: 320              # 320 for CPU speed, 640 for GPU accuracy
+
+  tracking:
+    enabled: true
+    algorithm: "deepsort"
+    max_age: 30                  # Max frames to keep lost track
+    min_hits: 3                  # Min detections before track is confirmed
+    iou_threshold: 0.3
+    max_cosine_distance: 0.4
+    nn_budget: 100
+    embedder: "mobilenet"        # mobilenet | clip_RN50 | clip_ViT-B/16
+
+  segmentation:
+    enabled: false
+    model: "yolov8n-seg"
+    confidence_threshold: 0.45
+    mask_alpha: 0.4
+
+  face_analysis:
+    enabled: true
+    detection_model: "retinaface_r50"
+    recognition_model: "arcface_r100"
+    detection_threshold: 0.5
+    recognition_threshold: 0.4
+    enable_emotion: true
+    enable_age_gender: true
+    known_faces_dir: "data/known_faces"
+    max_faces: 20
+
+  pose_estimation:
+    enabled: false
+    model: "mediapipe"
+    min_detection_confidence: 0.5
+    min_tracking_confidence: 0.5
+    model_complexity: 1          # 0 = lite, 1 = full, 2 = heavy
+    enable_segmentation: false
+    max_persons: 5
+
+  ocr:
+    enabled: false
+    languages: ["en"]
+    detection_threshold: 0.5
+    recognition_threshold: 0.5
+    gpu: true
+    paragraph: true
+
+  anomaly_detection:
+    enabled: true
+    # Zone-based intrusion detection
+    zones:
+      enabled: true
+      zones_file: "configs/zones.json"
+      alert_on_entry: true
+      alert_classes: [0]         # 0 = person in COCO
+      cooldown_seconds: 30
+
+    # Behavioral anomaly detection
+    behavior:
+      enabled: false
+      model_path: "models/anomaly_autoencoder.onnx"
+      threshold: 0.85
+      window_size: 30            # frames
+      feature_type: "trajectory" # trajectory | speed | direction
+
+# Visualization settings
+visualization:
+  draw_detections: true
+  draw_tracks: true
+  draw_labels: true
+  draw_confidence: true
+  draw_fps: true
+  draw_zones: true
+  draw_masks: false
+  bbox_thickness: 2
+  font_scale: 0.6
+  color_map: "distinct"          # distinct | class_based | random
+
+# Recording settings
+recording:
+  enabled: false
+  format: "mp4"
+  codec: "mp4v"
+  save_frames: false
+  save_interval: 0               # 0 = continuous, N = every N seconds
+  max_file_size_mb: 500

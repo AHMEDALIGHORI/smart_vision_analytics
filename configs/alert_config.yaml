@@ -1,0 +1,83 @@
+# ============================================================
+# Smart Vision Analytics Platform - Alert Configuration
+# ============================================================
+
+alerts:
+  enabled: true
+  cooldown_seconds: 60           # Global cooldown between repeated alerts
+  max_alerts_per_minute: 10
+
+  # Alert channels
+  channels:
+    # Database logging (always active)
+    database:
+      enabled: true
+      db_url: "sqlite:///data/output/alerts.db"
+      retention_days: 30
+
+    # Email notifications
+    email:
+      enabled: false
+      smtp_host: "smtp.gmail.com"
+      smtp_port: 587
+      use_tls: true
+      username: "${SMTP_USERNAME}"
+      password: "${SMTP_PASSWORD}"
+      from_address: "alerts@smartvision.local"
+      to_addresses:
+        - "security@company.com"
+      subject_prefix: "[SVAP Alert]"
+
+    # Webhook notifications
+    webhook:
+      enabled: false
+      url: "https://hooks.slack.com/services/YOUR/WEBHOOK/URL"
+      method: "POST"
+      headers:
+        Content-Type: "application/json"
+      timeout: 10
+      retry_count: 3
+      retry_delay: 5
+
+    # Console logging
+    console:
+      enabled: true
+      log_level: "WARNING"
+
+  # Alert rules
+  rules:
+    - name: "Person in Restricted Zone"
+      type: "zone_intrusion"
+      severity: "high"
+      conditions:
+        class_id: 0              # person
+        zone_ids: ["restricted_1", "restricted_2"]
+      channels: ["database", "email", "webhook", "console"]
+      message_template: "Person detected in {zone_name} at {timestamp}"
+
+    - name: "Crowd Detection"
+      type: "crowd_threshold"
+      severity: "medium"
+      conditions:
+        class_id: 0
+        count_threshold: 10
+        within_area: null        # null = entire frame
+      channels: ["database", "console"]
+      message_template: "{count} persons detected exceeding threshold at {timestamp}"
+
+    - name: "Vehicle in Pedestrian Zone"
+      type: "zone_intrusion"
+      severity: "high"
+      conditions:
+        class_id: [2, 3, 5, 7]  # car, motorcycle, bus, truck
+        zone_ids: ["pedestrian_1"]
+      channels: ["database", "webhook", "console"]
+      message_template: "Vehicle ({class_name}) detected in pedestrian zone at {timestamp}"
+
+    - name: "Unusual Activity"
+      type: "behavioral_anomaly"
+      severity: "medium"
+      conditions:
+        anomaly_score_threshold: 0.85
+      channels: ["database", "console"]
+      message_template: "Unusual behavior detected (score: {anomaly_score:.2f}) at {timestamp}"

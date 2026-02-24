@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Vision Analytics Platform</title>
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+        crossorigin="anonymous"
+    />
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-eye"></i>
+            <span>SVAP</span>
+            <small>Smart Vision Analytics Platform</small>
+        </div>
+        <div class="nav-actions">
+            <span class="status-badge" id="system-status">
+                <i class="fas fa-circle"></i> Connecting...
+            </span>
+            <button class="btn btn-icon" id="btn-theme" title="Toggle theme">
+                <i class="fas fa-moon"></i>
+            </button>
+            <button class="btn btn-icon" onclick="window.open('/docs','_blank')" title="API Docs">
+                <i class="fas fa-book"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- KPI Cards -->
+        <section class="kpi-row" id="kpi-row">
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-video"></i></div>
+                <div class="kpi-data">
+                    <span class="kpi-value" id="kpi-cameras">0</span>
+                    <span class="kpi-label">Active Cameras</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-crosshairs"></i></div>
+                <div class="kpi-data">
+                    <span class="kpi-value" id="kpi-detections">0</span>
+                    <span class="kpi-label">Detections / sec</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-tachometer-alt"></i></div>
+                <div class="kpi-data">
+                    <span class="kpi-value" id="kpi-fps">0</span>
+                    <span class="kpi-label">Avg FPS</span>
+                </div>
+            </div>
+            <div class="kpi-card kpi-alert">
+                <div class="kpi-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                <div class="kpi-data">
+                    <span class="kpi-value" id="kpi-alerts">0</span>
+                    <span class="kpi-label">Active Alerts</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Camera Grid & Sidebar -->
+        <section class="content-grid">
+            <!-- Camera feeds -->
+            <div class="camera-panel">
+                <div class="panel-header">
+                    <h2><i class="fas fa-th"></i> Live Feeds</h2>
+                    <div class="panel-actions">
+                        <button class="btn btn-sm" id="btn-grid-2" title="2 columns">
+                            <i class="fas fa-columns"></i> 2
+                        </button>
+                        <button class="btn btn-sm active" id="btn-grid-3" title="3 columns">
+                            <i class="fas fa-th"></i> 3
+                        </button>
+                    </div>
+                </div>
+                <div class="camera-grid cols-3" id="camera-grid">
+                    <!-- Camera cards injected by JS -->
+                    <div class="camera-card placeholder">
+                        <div class="camera-placeholder">
+                            <i class="fas fa-video-slash"></i>
+                            <p>No cameras connected</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <!-- Detection Summary -->
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-chart-bar"></i> Detection Summary</h3>
+                    <div class="detection-chart" id="detection-chart">
+                        <div class="chart-placeholder">Waiting for data...</div>
+                    </div>
+                </div>
+
+                <!-- Alert Feed -->
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-bell"></i> Recent Alerts</h3>
+                    <div class="alert-feed" id="alert-feed">
+                        <div class="alert-empty">
+                            <i class="fas fa-check-circle"></i>
+                            <p>No recent alerts</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Module Status -->
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-cubes"></i> Module Status</h3>
+                    <ul class="module-list" id="module-list">
+                        <li><span class="dot dot-idle"></span> Object Detection</li>
+                        <li><span class="dot dot-idle"></span> Tracking</li>
+                        <li><span class="dot dot-idle"></span> Segmentation</li>
+                        <li><span class="dot dot-idle"></span> Face Analysis</li>
+                        <li><span class="dot dot-idle"></span> Pose Estimation</li>
+                        <li><span class="dot dot-idle"></span> OCR</li>
+                        <li><span class="dot dot-idle"></span> Anomaly Detection</li>
+                    </ul>
+                </div>
+            </aside>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <span>&copy; 2024 Smart Vision Analytics Platform</span>
+        <span>v1.0.0</span>
+    </footer>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
