@@ -522,3 +522,14 @@ pytest tests/ --cov=src --cov-report=html
   <a href="https://github.com/AHMEDALIGHORI/smart_vision_analytics/issues">Report Bug</a> •
   <a href="https://github.com/AHMEDALIGHORI/smart_vision_analytics/issues">Request Feature</a>
 </p>
+
+
+## Suggested GitHub Topics
+
+~~~text
+python machine-learning ai html css javascript responsive-design frontend computer-vision opencv
+~~~
+
+## License
+
+This project is available under the MIT License. See [LICENSE](LICENSE).
